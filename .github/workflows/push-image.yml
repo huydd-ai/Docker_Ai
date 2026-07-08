@@ -1,0 +1,28 @@
+name: push-image
+
+# Re-hosts the stock vLLM image under your Docker Hub namespace.
+# No local Docker needed — the GitHub runner does the pull/tag/push.
+# Trigger manually from the Actions tab.
+
+on:
+  workflow_dispatch:
+
+env:
+  IMAGE: alexheizdoobert/optimize_vllm:round1
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Docker Hub login
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Rehost stock image under your namespace
+        run: |
+          docker pull vllm/vllm-openai:v0.22.1
+          docker tag  vllm/vllm-openai:v0.22.1 "$IMAGE"
+          docker push "$IMAGE"
+          echo "Pushed $IMAGE — now make the Docker Hub repo Public"

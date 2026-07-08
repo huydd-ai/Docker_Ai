@@ -1,6 +1,6 @@
 services:
   model:
-    image: vllm/vllm-openai:v0.22.1
+    image: alexheizdoobert/optimize_vllm:round1
     entrypoint:
       - python3 #Don't change this to vllm-server
       - -m  #Don't change this to vllm-server
@@ -10,10 +10,17 @@ services:
       - --served-model-name=Qwen3.5-2B #Don't change this to vllm-server
       - --host=0.0.0.0 #Don't change this to vllm-server
       - --port=8000 #Don't change this to vllm-server
-      - --max-model-len=262144
-      - --gpu-memory-utilization=0.95
+      - --max-model-len=65536
+      - --gpu-memory-utilization=0.93
       - --tensor-parallel-size=1
       - --enable-prefix-caching
+      - --quantization=fp8
+      - --kv-cache-dtype=fp8
+      - --max-num-seqs=64
+      - --max-num-batched-tokens=2048
+      - --swap-space=2
+    environment:
+      - VLLM_LOGGING_LEVEL=WARNING
     ports:
       - "8000:8000"
     shm_size: "2g"
