@@ -21,7 +21,8 @@ Target: maximize `Score = 100 × ERS × f(Δ)` for Qwen3.5-2B on 1× MiG H200 (1
 | `--kv-cache-dtype` | (bf16) | **fp8** | Halves KV bytes → doubles how many conversation prefixes stay cached between batches. Critical for the cross-batch cache-hit strategy. Tiny accuracy impact. |
 | `--max-num-batched-tokens` | (default 8192) | **2048** | **The TTFT↔TPOT trade-off knob.** Chunked prefill: each engine step processes ≤ this many tokens. Big chunks (8192) → each step ~200ms+ → decoding requests stall → TPOT blows past the 45ms ceiling → s_tpot = 0. Small chunks (2048) → step ~30–65ms → TPOT survives, and since prefill is compute-bound, total prefill throughput barely changes. |
 | `--max-num-seqs` | (default) | **64** | 20 concurrent real; 64 gives headroom without oversizing scheduler structures. |
-| `--swap-space` | (default 4) | **2** | Container has only 8GB RAM; default 4GB pinned CPU swap allocation risks host OOM alongside model load + tokenizer. |
+
+> Note: `--swap-space` is NOT a standalone flag in this vLLM build (moved under `--cache-config`). It was removed after the runner rejected it with `unrecognized arguments: --swap-space=2`. Swap is unneeded here anyway (2B model, ample KV headroom).
 | `VLLM_LOGGING_LEVEL` | (INFO) | **WARNING** | Per-request logging costs CPU; only 3 cores available and they're needed for tokenizing 40k-token prompts. |
 | `--enable-prefix-caching` | on | **kept** | The single most important flag for this trace. |
 
