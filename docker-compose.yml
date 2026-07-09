@@ -1,9 +1,9 @@
 services:
   model:
-    image: alexheizdoobert/optimize_vllm:round1
+    image: alexheizdoobert/optimize_vllm:qwen-stable-final
     entrypoint:
       - python3 #Don't change this to vllm-server
-      - -m  #Don't change this to vllm-server
+      - -m #Don't change this to vllm-server
       - vllm.entrypoints.openai.api_server #Don't change this to vllm-server
     command:
       - --model=/model #Don't change this to vllm-server
@@ -15,9 +15,10 @@ services:
       - --tensor-parallel-size=1
       - --enable-prefix-caching
       - --quantization=fp8
-      - --kv-cache-dtype=fp8
-      - --max-num-seqs=64
+      - --max-num-seqs=32
       - --max-num-batched-tokens=2048
+      - --spec-method=mtp
+      - --spec-tokens=2
     environment:
       - VLLM_LOGGING_LEVEL=WARNING
     ports:
