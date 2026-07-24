@@ -18,11 +18,12 @@ services:
       - --enable-prefix-caching
       - --max-num-seqs=128
       - --max-num-batched-tokens=1024
+      - --num-scheduler-steps=8
+      - --max-seq-len-to-capture=8192
     environment:
       - CUDA_MODULE_LOADING=LAZY
       - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
       - VLLM_LOGGING_LEVEL=WARNING
-      - VLLM_ATTENTION_BACKEND=FLASHINFER
     ports:
       - "8000:8000"
     shm_size: "2g"
