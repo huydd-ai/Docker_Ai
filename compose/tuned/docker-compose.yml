@@ -1,0 +1,41 @@
+services:
+  model:
+    image: alexheizdoobert/optimize_vllm:lfm25-bf16-v1
+    entrypoint:
+      - python3
+      - -m
+      - vllm.entrypoints.openai.api_server
+    command:
+      - --model=/model
+      - --served-model-name=LFM2.5-1.2B-Instruct
+      - --host=0.0.0.0
+      - --port=8000
+      - --max-model-len=8192
+      - --gpu-memory-utilization=0.95
+      - --tensor-parallel-size=1
+      - --quantization=fp8
+      - --kv-cache-dtype=fp8
+      - --enable-prefix-caching
+      - --max-num-seqs=128
+      - --max-num-batched-tokens=1024
+    environment:
+      - CUDA_MODULE_LOADING=LAZY
+      - PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+      - VLLM_LOGGING_LEVEL=WARNING
+      - VLLM_ATTENTION_BACKEND=FLASHINFER
+    ports:
+      - "8000:8000"
+    shm_size: "2g"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys;urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=2);sys.exit(0)"]
+      interval: 5s
+      timeout: 5s
+      retries: 200
+      start_period: 300s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
